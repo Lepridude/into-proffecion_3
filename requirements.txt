@@ -1,1 +1,2 @@
 pandas>=2.0
+lzokay>=2.1,<3

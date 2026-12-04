@@ -3,3 +3,8 @@ __pycache__/
 .ipynb_checkpoints/
 .DS_Store
 .env
+data/transactions_diy.lgd
+data/transactions.csv
+data/client_statistics.csv
+data/price_summary.csv
+data/changed_abc_xyz_segments.csv

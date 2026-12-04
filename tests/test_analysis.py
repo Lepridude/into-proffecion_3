@@ -10,7 +10,7 @@ import pandas as pd
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from analysis import calculate_transactions, compare_segments
+from analysis import calculate_segments, calculate_transactions, compare_segments
 
 
 class AnalysisTests(unittest.TestCase):
@@ -18,7 +18,7 @@ class AnalysisTests(unittest.TestCase):
         rows = [
             # One-visit customer, two product rows on the same calendar date.
             ["c_low", "cheap", "01.01.2020", 1, 2],
-            ["c_low", "cheap", "01.01.2020", 1, 4],
+            ["c_low", "cheap", "2020-01-01 11:30:00", 1, 4],
             # Another one-visit customer: average item price is above 10.
             ["c_one2", "expensive", "02.01.2020", 2, 50],
             ["c_one2", "expensive", "02.01.2020", 1, 25],
@@ -58,7 +58,18 @@ class AnalysisTests(unittest.TestCase):
             self.assertEqual(metrics["products_simple_mean_le_10"], 1)
             self.assertAlmostEqual(result["prices"].loc["cheap", "Простая средняя цена"], 59 / 55)
             self.assertAlmostEqual(result["prices"].loc["expensive", "Простая средняя цена"], 25.0)
-            self.assertAlmostEqual(result["prices"].loc["cheap", "Средневзвешенная цена"], 61 / 57)
+            self.assertAlmostEqual(result["prices"].loc["cheap", "Средневзвешенная цена"], 1.07)
+
+    def test_python_abc_xyz_boundaries_and_standard_deviation(self) -> None:
+        transactions = pd.DataFrame(
+            [("a", 10, 40), ("a", 12, 40), ("b", 1, 14), ("c", 1, 1), ("d", 2, 5)],
+            columns=["Товар", "Кол-во", "Сумма"],
+        )
+        segments = calculate_segments(transactions)
+        self.assertEqual(segments.loc["a"].tolist(), ["A", "X"])
+        self.assertEqual(segments.loc["b"].tolist(), ["B", "X"])
+        self.assertEqual(segments.loc["d"].tolist(), ["C", "X"])
+        self.assertEqual(calculate_segments(transactions, ddof=1).loc["a"].tolist(), ["A", "Y"])
 
     def test_segment_comparison_uses_only_common_items_and_full_pair(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
